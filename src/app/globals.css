@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* ─── Tokens ─────────────────────────────────────────────── */
+@theme {
+  --color-ink: #08090c;      /* page */
+  --color-raise: #0d1016;    /* panels, code frames */
+  --color-panel: #131720;    /* hover / pressed surfaces */
+  --color-line: #1c212c;     /* hairlines */
+  --color-line-hi: #2c3445;  /* borders on interactive things */
+  --color-fg: #e9ebf1;
+  --color-fg-2: #a6adbd;
+  --color-fg-3: #6c7388;
+  --color-signal: #86a2ff;   /* the only blue: focus, links, current page */
+  --color-signal-dim: #232e57;
+  --color-ok: #7cc9a0;
+  --color-warn: #d9b45f;
+  --color-off: #8a8f9e;
+
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-chip: 3px;
+  --radius-field: 6px;
+  --radius-panel: 10px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  --tok-kw: #9db4ff; --tok-str: #8fd0b0; --tok-num: #e0b872;
+  --tok-fn: #dfe3ee; --tok-com: #586078; --tok-punc: #7a8197;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --measure: 62ch;
+}
+
+/* ─── Base ───────────────────────────────────────────────── */
+html { background: var(--color-ink); color-scheme: dark; scroll-behavior: smooth; }
+body {
+  color: var(--color-fg); font-family: var(--font-sans); font-size: 1rem; line-height: 1.6;
+  font-feature-settings: "ss01", "tnum" 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+::selection { background: var(--color-signal-dim); color: #fff; }
+:focus-visible { outline: 1.5px solid var(--color-signal); outline-offset: 3px; border-radius: 2px; }
+a { color: inherit; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ─── Type scale (1.25 ratio, display is serif at every size ≥ h2) ── */
+@layer components {
+  .t-display { font-family: var(--font-display); font-size: clamp(3.25rem, 8.5vw, 7.25rem); line-height: 0.95; letter-spacing: -0.028em; font-weight: 400; text-wrap: balance; }
+  .t-h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+  .t-h2 { font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -0.015em; }
+  .t-h3 { font-size: 1.0625rem; line-height: 1.35; font-weight: 600; letter-spacing: -0.005em; }
+  .t-lead { font-size: clamp(1.125rem, 1.6vw, 1.3125rem); line-height: 1.5; color: var(--color-fg-2); max-width: 52ch; text-wrap: pretty; }
+  .t-body { color: var(--color-fg-2); max-width: var(--measure); text-wrap: pretty; }
+  .t-small { font-size: 0.875rem; line-height: 1.5; color: var(--color-fg-3); }
+  .t-data { font-size: 0.8125rem; line-height: 1.3; color: var(--color-fg-3); font-variant-numeric: tabular-nums; letter-spacing: 0.005em; }
+  .t-code { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.75; font-feature-settings: "calt" 1; }
+
+  /* Layout: a narrow label gutter on the left, content on the right. Every page section uses it. */
+  .wrap { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: var(--gutter); }
+  .rail { display: grid; gap: 1.25rem 3rem; padding-block: clamp(3rem, 7vw, 6rem); border-top: 1px solid var(--color-line); }
+  @media (min-width: 60rem) { .rail { grid-template-columns: 14rem minmax(0, 1fr); } }
+
+  /* Surfaces */
+  .panel { background: var(--color-raise); border: 1px solid var(--color-line); border-radius: var(--radius-panel); }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font: 500 0.9375rem/1 var(--font-sans); height: 2.75rem; padding-inline: 1.125rem; border-radius: var(--radius-field); border: 1px solid transparent; cursor: pointer; transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 120ms var(--ease-out); }
+  .btn:active { transform: translateY(1px); }
+  .btn-sm { height: 2.125rem; padding-inline: 0.8125rem; font-size: 0.875rem; }
+  .btn-solid { background: var(--color-fg); color: var(--color-ink); }
+  .btn-solid:hover { background: #fff; }
+  .btn-line { border-color: var(--color-line-hi); color: var(--color-fg); }
+  .btn-line:hover { border-color: var(--color-fg-3); background: var(--color-raise); }
+  .btn-quiet { color: var(--color-fg-2); padding-inline: 0.25rem; }
+  .btn-quiet:hover { color: var(--color-signal); }
+  .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+
+  /* Chips, version, status */
+  .chip { display: inline-flex; align-items: center; height: 1.5rem; padding-inline: 0.5rem; border: 1px solid var(--color-line-hi); border-radius: var(--radius-chip); font-size: 0.75rem; color: var(--color-fg-2); }
+  .chip-mono { font-family: var(--font-mono); font-size: 0.6875rem; }
+  .status { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: var(--color-fg-2); }
+  .status::before { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--dot, var(--color-ok)); }
+  .status[data-s="updating"] { --dot: var(--color-warn); }
+  .status[data-s="discontinued"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-off); }
+
+  /* Field */
+  .field { height: 2.75rem; width: 100%; padding-inline: 0.875rem; background: var(--color-raise); border: 1px solid var(--color-line-hi); border-radius: var(--radius-field); color: var(--color-fg); font: inherit; font-size: 0.9375rem; transition: border-color 180ms var(--ease-out); }
+  .field::placeholder { color: var(--color-fg-3); }
+  .field:hover { border-color: var(--color-fg-3); }
+  .field:focus-visible { outline-offset: 0; border-color: var(--color-signal); }
+
+  /* Code frame tokens */
+  .tk-kw { color: var(--tok-kw); } .tk-str { color: var(--tok-str); } .tk-num { color: var(--tok-num); }
+  .tk-fn { color: var(--tok-fn); } .tk-com { color: var(--tok-com); font-style: italic; } .tk-p { color: var(--tok-punc); }
+}
+
+/* ─── Motion: one reveal primitive, used sparingly. Hidden only when JS can reveal it. ── */
+@media (scripting: enabled) {
+  [data-reveal] { opacity: 0; transform: translateY(10px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: var(--d, 0ms); }
+  [data-reveal="in"] { opacity: 1; transform: none; }
+}
