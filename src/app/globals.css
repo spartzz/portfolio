@@ -59,7 +59,7 @@ a { color: inherit; text-decoration: none; }
   .t-body { color: var(--color-fg-2); max-width: var(--measure); text-wrap: pretty; }
   .t-small { font-size: 0.875rem; line-height: 1.5; color: var(--color-fg-3); }
   .t-data { font-size: 0.8125rem; line-height: 1.3; color: var(--color-fg-3); font-variant-numeric: tabular-nums; letter-spacing: 0.005em; }
-  .t-code { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.75; font-feature-settings: "calt" 1; }
+  .t-code { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.75; font-variant-ligatures: none; }
 
   /* Layout: a narrow label gutter on the left, content on the right. Every page section uses it. */
   .wrap { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: var(--gutter); }
@@ -104,4 +104,11 @@ a { color: inherit; text-decoration: none; }
 @media (scripting: enabled) {
   [data-reveal] { opacity: 0; transform: translateY(10px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: var(--d, 0ms); }
   [data-reveal="in"] { opacity: 1; transform: none; }
+}
+
+@layer components {
+  /* Placeholder preview surface, replaced by the real thumbnail once one is uploaded */
+  .preview-bg { background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px); background-size: 36px 36px; background-position: -1px -1px; }
+  .navlink { color: var(--color-fg-2); transition: color 180ms var(--ease-out); }
+  .navlink:hover { color: var(--color-fg); }
 }
