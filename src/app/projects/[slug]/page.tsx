@@ -2,19 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, Status, Tag, Version } from "@/components/ui";
-import { fmtDate, projects } from "@/content/site";
+import { fmtDate } from "@/content/site";
+import { getProject, getProjects } from "@/lib/db";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => projects.map((p) => ({ slug: p.slug }));
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = projects.find((x) => x.slug === slug);
+  const p = await getProject(slug);
   return p ? { title: p.name, description: p.description } : {};
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const projects = await getProjects();
   const i = projects.findIndex((x) => x.slug === slug);
   if (i < 0) notFound();
   const p = projects[i];

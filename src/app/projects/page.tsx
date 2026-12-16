@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { ProjectBrowser } from "@/components/project-browser";
-import { projects } from "@/content/site";
+import { getProjects } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Projects", description: "Scripts, tools and software I have built." };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
   return (
     <main id="main">
       <div className="wrap pb-14 pt-20 md:pt-28">

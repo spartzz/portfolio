@@ -127,3 +127,8 @@ a { color: inherit; text-decoration: none; }
   .cf-line::before { counter-increment: ln; content: counter(ln); padding-right: 1rem; text-align: right; color: var(--color-fg-3); opacity: 0.55; user-select: none; font-variant-numeric: tabular-nums; }
   .cf-text { white-space: pre; padding-right: 1.25rem; }
 }
+
+@layer components {
+  textarea.field { height: auto; padding-block: 0.75rem; line-height: 1.55; resize: vertical; }
+  input[type="date"].field { color-scheme: dark; }
+}

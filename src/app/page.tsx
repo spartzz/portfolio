@@ -2,9 +2,13 @@ import { Button } from "@/components/ui";
 import { Rail } from "@/components/rail";
 import { FeaturedProject } from "@/components/featured-project";
 import { ProjectList } from "@/components/project-list";
-import { projects, site, stats } from "@/content/site";
+import { site, stats } from "@/content/site";
+import { getProjects } from "@/lib/db";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const projects = await getProjects();
   const featured = projects.find((p) => p.featured);
   const latest = projects.filter((p) => p !== featured).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 4);
   return (
@@ -30,7 +34,7 @@ export default function Home() {
       </section>
 
       {featured && <Rail id="work" title="Featured" note="The project I would show you first."><FeaturedProject p={featured} /></Rail>}
-      <Rail title="Latest work" note="Recently shipped or updated."><ProjectList items={latest} /><div className="mt-8"><Button href="/projects" variant="line">All projects</Button></div></Rail>
+      {latest.length > 0 && <Rail title="Latest work" note="Recently shipped or updated."><ProjectList items={latest} /><div className="mt-8"><Button href="/projects" variant="line">All projects</Button></div></Rail>}
     </main>
   );
 }
