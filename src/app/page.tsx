@@ -6,7 +6,7 @@ import { projects, site, stats } from "@/content/site";
 
 export default function Home() {
   const featured = projects.find((p) => p.featured);
-  const latest = projects.filter((p) => !p.featured).slice(0, 4);
+  const latest = projects.filter((p) => p !== featured).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 4);
   return (
     <main id="main">
       <section className="wrap pb-16 pt-20 md:pb-24 md:pt-32">
@@ -30,7 +30,7 @@ export default function Home() {
       </section>
 
       {featured && <Rail id="work" title="Featured" note="The project I would show you first."><FeaturedProject p={featured} /></Rail>}
-      <Rail title="Latest work" note="Recently shipped or updated."><ProjectList items={latest} /></Rail>
+      <Rail title="Latest work" note="Recently shipped or updated."><ProjectList items={latest} /><div className="mt-8"><Button href="/projects" variant="line">All projects</Button></div></Rail>
     </main>
   );
 }

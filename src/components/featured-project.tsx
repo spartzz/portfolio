@@ -12,6 +12,7 @@ export function FeaturedProject({ p }: { p: Project }) {
           <p className="t-body">{p.description}</p>
           <div className="flex flex-wrap gap-2">{p.languages.map((l) => <Tag key={l}>{l}</Tag>)}</div>
           <div className="mt-auto flex flex-wrap gap-3 pt-4">
+            <Button href={`/projects/${p.slug}`} variant={p.links.download ? "line" : "solid"}>Details</Button>
             {p.links.download && <Button href={p.links.download} external>Download</Button>}
             {p.links.source && <Button href={p.links.source} external variant="line">Source</Button>}
             {p.links.demo && <Button href={p.links.demo} external variant="quiet">Live demo</Button>}
