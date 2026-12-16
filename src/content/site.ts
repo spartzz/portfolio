@@ -17,6 +17,7 @@ export const site = {
 // Add a page here only once it exists, so no link ever leads to a 404.
 export const nav = [
   { label: "Projects", href: "/projects" },
+  { label: "Code", href: "/code" },
   { label: "Contact", href: "/#contact" },
 ];
 

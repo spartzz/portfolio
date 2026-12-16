@@ -120,3 +120,10 @@ a { color: inherit; text-decoration: none; }
   .filter:hover { border-color: var(--color-fg-3); color: var(--color-fg); }
   .filter[aria-pressed="true"] { background: var(--color-fg); color: var(--color-ink); border-color: var(--color-fg); }
 }
+
+@layer components {
+  .cf-lines { counter-reset: ln; }
+  .cf-line { display: grid; grid-template-columns: 3rem 1fr; min-width: max-content; }
+  .cf-line::before { counter-increment: ln; content: counter(ln); padding-right: 1rem; text-align: right; color: var(--color-fg-3); opacity: 0.55; user-select: none; font-variant-numeric: tabular-nums; }
+  .cf-text { white-space: pre; padding-right: 1.25rem; }
+}
