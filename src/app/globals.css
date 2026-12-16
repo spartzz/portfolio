@@ -35,6 +35,7 @@
   --measure: 62ch;
 }
 
+@layer base {
 /* ─── Base ───────────────────────────────────────────────── */
 html { background: var(--color-ink); color-scheme: dark; scroll-behavior: smooth; }
 body {
@@ -47,6 +48,7 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
 }
 
 /* ─── Type scale (1.25 ratio, display is serif at every size ≥ h2) ── */
