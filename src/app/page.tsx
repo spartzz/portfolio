@@ -2,13 +2,13 @@ import { Button } from "@/components/ui";
 import { Rail } from "@/components/rail";
 import { FeaturedProject } from "@/components/featured-project";
 import { ProjectList } from "@/components/project-list";
-import { site, stats } from "@/content/site";
-import { getProjects } from "@/lib/db";
+import { getProjects, getSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const projects = await getProjects();
+  const { site, stats } = await getSiteContent();
   const featured = projects.find((p) => p.featured);
   const latest = projects.filter((p) => p !== featured).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 4);
   return (

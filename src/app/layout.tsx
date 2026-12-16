@@ -6,14 +6,22 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { HideOnAdmin } from "@/components/hide-on-admin";
-import { site } from "@/content/site";
+import { site as defaults } from "@/content/site";
+import { getSiteContent } from "@/lib/db";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: { default: `${site.name} · ${site.role}`, template: `%s · ${site.name}` },
-  description: site.intro,
-  openGraph: { title: `${site.name} · ${site.role}`, description: site.intro, type: "website" },
-};
+// Site content is editable from the admin, so pages are rendered on request.
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getSiteContent();
+  const title = `${site.name} · ${site.role}`;
+  return {
+    metadataBase: new URL(defaults.url),
+    title: { default: title, template: `%s · ${site.name}` },
+    description: site.intro,
+    openGraph: { title, description: site.intro, type: "website" },
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

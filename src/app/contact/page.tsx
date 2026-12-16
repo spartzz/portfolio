@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/ui";
-import { site } from "@/content/site";
+import { getSiteContent } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Contact", description: "Get in touch or join the community." };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { site } = await getSiteContent();
   const channels = [
     { name: "Discord", text: "Join the community to ask questions, share feedback and hear about new releases.", href: site.discord, cta: "Join the Discord", primary: true },
     { name: "GitHub", text: "Browse the source code, report issues and follow new releases.", href: site.github, cta: "Open GitHub", primary: false },

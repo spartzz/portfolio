@@ -1,6 +1,7 @@
-import { site } from "@/content/site";
+import { getSiteContent } from "@/lib/db";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { site } = await getSiteContent();
   const links = [
     { label: "GitHub", href: site.github },
     { label: "Discord", href: site.discord },

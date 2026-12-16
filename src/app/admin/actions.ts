@@ -2,7 +2,8 @@
 import { randomBytes, scryptSync } from "node:crypto";
 import { redirect } from "next/navigation";
 import { allowAttempt, authConfigured, endSession, requireAdmin, startSession, verifyPassword } from "@/lib/auth";
-import { deleteImageByUrl, deleteProject as dbDelete, getProject, saveImage, saveProject as dbSave } from "@/lib/db";
+import { deleteImageByUrl, deleteProject as dbDelete, deleteSnippet, getProject, renameCategory as dbRename, saveImage, saveProject as dbSave, saveSnippet as dbSaveSnippet, setSetting } from "@/lib/db";
+import { languages } from "@/lib/highlight";
 import type { Project } from "@/content/site";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -77,4 +78,75 @@ export async function removeProject(fd: FormData) {
   await requireAdmin();
   await dbDelete(str(fd, "slug"));
   redirect("/admin?deleted=1");
+}
+
+/* ───────── Snippets ───────── */
+export async function saveSnippet(fd: FormData) {
+  await requireAdmin();
+  const old = str(fd, "oldSlug");
+  const back = old ? `/admin/snippets/${old}` : "/admin/snippets/new";
+  const fail = (m: string): never => redirect(`${back}?e=${encodeURIComponent(m)}`);
+  const title = str(fd, "title");
+  if (!title) fail("Give the snippet a title.");
+  const slug = slugify(str(fd, "slug") || title);
+  if (!slug) fail("The web address (slug) needs letters or numbers.");
+  const language = str(fd, "language");
+  if (!(language in languages)) fail("Choose a language from the list.");
+  const code = String(fd.get("code") ?? "").replace(/\r\n/g, "\n").replace(/\s+$/, "");
+  if (!code.trim()) fail("The code cannot be empty.");
+  if (code.length > 50000) fail("The code is too long (50,000 characters maximum).");
+  const updated = str(fd, "updated");
+  try {
+    await dbSaveSnippet({ slug, title, description: str(fd, "description"), language, category: str(fd, "category") || "General", code, updated: /^\d{4}-\d{2}-\d{2}$/.test(updated) ? updated : new Date().toISOString().slice(0, 10) }, old || undefined);
+  } catch (e) { fail(e instanceof Error ? e.message : "Could not save."); }
+  redirect("/admin/snippets?saved=1");
+}
+export async function removeSnippet(fd: FormData) {
+  await requireAdmin();
+  await deleteSnippet(str(fd, "slug"));
+  redirect("/admin/snippets?deleted=1");
+}
+
+/* ───────── Categories ───────── */
+export async function renameCategory(fd: FormData) {
+  await requireAdmin();
+  const from = str(fd, "from"), to = str(fd, "to").slice(0, 40);
+  if (!from || !to) redirect("/admin/categories?e=" + encodeURIComponent("Enter a category name."));
+  if (from !== to) await dbRename(from, to);
+  redirect("/admin/categories?saved=1");
+}
+
+/* ───────── Site content ───────── */
+const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
+export async function saveContent(fd: FormData) {
+  await requireAdmin();
+  const fail = (m: string): never => redirect(`/admin/content?e=${encodeURIComponent(m)}`);
+  const cut = (k: string, n: number) => str(fd, k).slice(0, n);
+  const url = (k: string, label: string) => { const v = str(fd, k); if (v && !/^https?:\/\//i.test(v)) fail(`${label} must start with https://`); return v; };
+  const parts = (l: string, n: number, where: string) => {
+    const p = l.split("|").map((x) => x.trim());
+    if (p.length < n || p.slice(0, n).some((x) => !x)) fail(`This line in ${where} needs ${n} parts separated by |: ${l}`);
+    return p;
+  };
+  const email = str(fd, "email");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("That email address does not look right.");
+
+  const siteValue = {
+    name: cut("name", 40) || "Portfolio", role: cut("role", 40), headline: cut("headline", 160), intro: cut("intro", 400),
+    github: url("github", "The GitHub link"), discord: url("discord", "The Discord link"), email,
+    socials: lines(str(fd, "socials")).slice(0, 8).map((l) => { const [label, href] = parts(l, 2, "Other links"); if (!/^https?:\/\//i.test(href)) fail(`Link for ${label} must start with https://`); return { label, href }; }),
+  };
+  const stats = [0, 1, 2].map((i) => ({ value: cut(`sv${i}`, 12), label: cut(`sl${i}`, 40) })).filter((s) => s.value && s.label);
+  const about = {
+    intro: str(fd, "aIntro").split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean),
+    interests: str(fd, "aInterests").split(",").map((s) => s.trim()).filter(Boolean),
+    technologies: lines(str(fd, "aTech")).map((l) => { const [g, rest] = l.split(":"); if (!g?.trim() || !rest?.trim()) fail(`Technologies: use "Group: item, item". Line: ${l}`); return { group: g.trim(), items: rest.split(",").map((s) => s.trim()).filter(Boolean) }; }),
+    philosophy: lines(str(fd, "aPhil")).map((l) => { const [title, text] = parts(l, 2, "Philosophy"); return { title, text }; }),
+    timeline: lines(str(fd, "aTime")).map((l) => { const [date, title, text] = parts(l, 3, "Timeline"); return { date, title, text }; }),
+  };
+  if (about.intro.length === 0) fail("Write at least one paragraph for the About introduction.");
+  await setSetting("site", siteValue);
+  await setSetting("stats", stats);
+  await setSetting("about", about);
+  redirect("/admin/content?saved=1");
 }

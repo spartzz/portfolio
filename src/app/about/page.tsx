@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Rail } from "@/components/rail";
 import { Tag } from "@/components/ui";
-import { about } from "@/content/about";
+import { getSiteContent } from "@/lib/db";
 
-export const metadata: Metadata = { title: "About", description: about.intro[0] };
+export const dynamic = "force-dynamic";
+export async function generateMetadata(): Promise<Metadata> { return { title: "About", description: (await getSiteContent()).about.intro[0] }; }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { about } = await getSiteContent();
   const [lead, ...rest] = about.intro;
   return (
     <main id="main">

@@ -3,20 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CodeFrame } from "@/components/code-frame";
 import { fmtDate } from "@/content/site";
-import { snippets } from "@/content/snippets";
+import { getSnippet, getSnippets } from "@/lib/db";
 import { highlight, languages } from "@/lib/highlight";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => snippets.map((s) => ({ slug: s.slug }));
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const s = snippets.find((x) => x.slug === slug);
+  const s = await getSnippet(slug);
   return s ? { title: s.title, description: s.description } : {};
 }
 
 export default async function SnippetPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const snippets = await getSnippets();
   const i = snippets.findIndex((x) => x.slug === slug);
   if (i < 0) notFound();
   const s = snippets[i];

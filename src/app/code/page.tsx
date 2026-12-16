@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { CodeBrowser, type Item } from "@/components/code-browser";
-import { snippets } from "@/content/snippets";
+import { getSnippets } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 import { highlight, languages } from "@/lib/highlight";
 
 export const metadata: Metadata = { title: "Code Library", description: "Scripts, snippets and modules I find useful." };
 
 export default async function CodePage() {
+  const snippets = await getSnippets();
   const items: Item[] = await Promise.all(snippets.map(async (s) => ({
     ...s, label: languages[s.language] ?? s.language, total: s.code.split("\n").length, lines: await highlight(s.code, s.language, 10),
   })));

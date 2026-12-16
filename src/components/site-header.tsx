@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Button } from "@/components/ui";
-import { nav, site } from "@/content/site";
+import { nav } from "@/content/site";
+import { getSiteContent } from "@/lib/db";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const { site } = await getSiteContent();
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-ink">
       <div className="wrap flex h-16 items-center justify-between">
