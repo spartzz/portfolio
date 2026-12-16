@@ -5,6 +5,7 @@ export function SiteFooter() {
     { label: "GitHub", href: site.github },
     { label: "Discord", href: site.discord },
     { label: "Email", href: site.email && `mailto:${site.email}` },
+    ...site.socials,
   ].filter((l) => l.href);
   return (
     <footer id="contact" className="border-t border-line">

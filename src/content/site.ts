@@ -12,13 +12,16 @@ export const site = {
   github: "https://github.com/spartzz",
   discord: "",   // paste your Discord invite link
   email: "",     // e.g. you@example.com
+  url: "https://smurfscripts.up.railway.app", // change when you add your own domain
+  socials: [] as { label: string; href: string }[], // e.g. { label: "YouTube", href: "https://..." }
 };
 
 // Add a page here only once it exists, so no link ever leads to a 404.
 export const nav = [
   { label: "Projects", href: "/projects" },
   { label: "Code", href: "/code" },
-  { label: "Contact", href: "/#contact" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 // Placeholders. Replace with your real numbers.

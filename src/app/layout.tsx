@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: { default: `${site.name} · ${site.role}`, template: `%s · ${site.name}` },
   description: site.intro,
   openGraph: { title: `${site.name} · ${site.role}`, description: site.intro, type: "website" },
